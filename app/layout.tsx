@@ -1,34 +1,17 @@
 import type { Metadata } from "next";
-import { Analytics } from '@vercel/analytics/next';
-import { Inter } from 'next/font/google'
-import { promises as fs } from 'fs';
+import { Analytics } from "@vercel/analytics/next";
+import profileData from "../public/content/profileData.json";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-})
+export const metadata: Metadata = {
+  metadataBase: new URL("https://monfernape.vercel.app"),
+  title: profileData.general.displayName,
+  description: profileData.general.byline,
+  alternates: { canonical: "/" },
+  openGraph: { title: profileData.greeting, description: profileData.general.byline, url: "/", type: "website" },
+  twitter: { card: "summary_large_image", title: profileData.greeting, description: profileData.general.byline },
+};
 
-export async function generateMetadata(): Promise<Metadata> {
-  const file = await fs.readFile(process.cwd() + '/public/content/profileData.json', 'utf8');
-  const cv = JSON.parse(file);
-  return {
-    title: cv.general.displayName,
-    description: cv.general.byline || '',
-  };
-}
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body className={`${inter.variable} font-sans`}>
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body>{children}<Analytics /></body></html>;
 }
