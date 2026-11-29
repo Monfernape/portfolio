@@ -1,120 +1,64 @@
 import Image from "next/image";
-import RichText from "./RichText";
-import Arrow12 from "./Arrow12";
-import styles from "./Profile.module.css";
-import Attachments from "./Attachments";
+import profileData from "../public/content/profileData.json";
 
-type ProfileProps = {
-  cv: any,
-};
-const Profile: React.FC<ProfileProps> = ({
-  cv
-}) => {
+type ProfileProps = { cv: typeof profileData };
+
+export default function Profile({ cv }: ProfileProps) {
+  const { contact } = cv;
   return (
-    <div className={styles.profile}>
-      <div className={styles.profileHeader}>
-        <div className={styles.profilePhoto}>
-          <Image src={cv.general.profilePhoto} alt="" width={92} height={92} />
-        </div>
-        <div className={styles.profileInfo}>
-          <h1>{cv.general.displayName}</h1>
-          <div className={styles.byline}>{cv.general.byline}</div>
-          {cv.general.website ?
-            <a className={styles.website}>{cv.general.website}</a>
-          : null}
-        </div>
-      </div>
-
-      {cv.general.about ?
-        <section className={`${styles.profileSection} ${styles.about}`}>
-          <h3>About</h3>
-          <div className={styles.description}>
-            <RichText text={cv.general.about}/>
-          </div>
-        </section>
-      : null}
-
-      {cv.allCollections.map((collection: any, index: number) => {
-        return (
-          <section className={styles.profileSection}>
-            <h3>{collection.name}</h3>
-            <div className={collection.name === "Contact" ? styles.contacts : styles.experiences}>
-              {collection.items.map((experience: any, index: number) => {
-
-                if (collection.name === "Contact") {
-                  return <ContactItem key={experience.url} experience={experience}/>
-                }
-
-                return (
-                  <ProfileItem key={experience.heading} experience={experience}/>
-                )
-              })}
-            </div>
+    <div id="usman-simple">
+      <div className="us-page">
+        <header>
+          <Image className="us-photo" src={cv.general.profilePhoto} width={92} height={92} sizes="92px" priority alt="Usman Khalil" />
+          <h1>{cv.greeting}</h1>
+          <div className="us-hello">{cv.intro.map((text) => <p key={text}>{text}</p>)}</div>
+          <nav aria-label="Personal site links">
+            <a href="#us-work">work</a>
+            <a href="#us-writing">writing</a>
+            <a href={contact.twitter} target="_blank" rel="noopener noreferrer">twitter</a>
+            <a href={`mailto:${contact.email}`}>email</a>
+          </nav>
+        </header>
+        <main>
+          <section id="us-work" aria-labelledby="us-work-heading">
+            <h2 id="us-work-heading">work</h2>
+            {cv.work.map((story) => (
+              <article key={story.id} aria-labelledby={story.id}>
+                <h3 id={story.id}>{story.title}</h3>
+                {story.paragraphs.map((text) => <p key={text}>{text}</p>)}
+                {story.details && <details>
+                  <summary>{story.details.summary}</summary>
+                  {story.details.steps.length > 0 && <ol>{story.details.steps.map((step) => <li key={step}>{step}</li>)}</ol>}
+                  {story.details.paragraphs.map((text) => <p key={text}>{text}</p>)}
+                </details>}
+              </article>
+            ))}
+            {cv.support.map((item) => <div key={item.title}>
+              <h3>{item.title}</h3>
+              {item.paragraphs.map((p) => <p key={p.text} className={p.note ? "us-note" : undefined}>{p.text}</p>)}
+            </div>)}
           </section>
-        )
-      })}
+          <section id="us-writing" aria-labelledby="us-writing-heading">
+            <h2 id="us-writing-heading">some writing</h2>
+            <ul className="us-writing">
+              {cv.writing.map((post) => <li key={post.url}>
+                <a href={post.url} target="_blank" rel="noopener noreferrer">{post.title}</a>{" "}
+                <span className="us-year">· {post.year}</span>
+              </li>)}
+            </ul>
+          </section>
+          <section aria-labelledby="us-contact-heading">
+            <h2 id="us-contact-heading">{contact.heading}</h2>
+            <p>{contact.intro}</p>
+            <p>
+              <a className="us-email" href={`mailto:${contact.email}`}>{contact.email}</a><br />
+              <span className="us-contact-line">or find me on <a href={contact.twitter} target="_blank" rel="noopener noreferrer">twitter</a></span><br />
+              <span className="us-contact-line">or <a href={contact.loom} target="_blank" rel="noopener noreferrer">{contact.loomLabel}</a></span>
+            </p>
+          </section>
+        </main>
+        <footer>{cv.general.displayName} · {cv.general.location} · <a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+      </div>
     </div>
   );
-};
-
-type ProfileItemProps = {
-  experience: any,
-};
-const ProfileItem: React.FC<ProfileItemProps> = ({
-  experience
-}) => {
-
-  let title;
-  if (experience.url) {
-    title = <>
-      <a href={experience.url} target="_blank">{experience.heading}</a><span className={styles.linkArrow}>&#xfeff;<Arrow12 fill="var(--grey1)"/></span>
-    </>
-  } else {
-    title = experience.heading
-  }
-  return (
-    <div className={styles.experience}>
-      <div className={styles.year}>
-        <span>{experience.year}</span>
-      </div>
-      <div className={styles.experienceContent}>
-        <div className={styles.title}>
-          {title}
-        </div>
-        {experience.location ?
-        <div className={styles.location}>{experience.location}</div>
-        : null}
-        {experience.description ?
-        <div className={styles.description}>
-          <RichText text={experience.description}/>
-        </div>
-        : null}
-        {experience.attachments && experience.attachments.length > 0 ?
-          <Attachments attachments={experience.attachments}/>
-        : null}
-      </div>
-    </div>
-  )
 }
-
-type ContactItemProps = {
-  experience: any,
-};
-const ContactItem: React.FC<ContactItemProps> = ({
-  experience
-}) => {
-  return (
-    <div className={styles.experience}>
-      <div className={styles.year}>
-        <span>{experience.platform}</span>
-      </div>
-      <div className={styles.experienceContent}>
-        <div className={styles.title}>
-          <a href={experience.url} target="_blank">{experience.handle}</a><span className={styles.linkArrow}>&#xfeff;<Arrow12/></span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export default Profile;
